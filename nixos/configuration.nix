@@ -46,6 +46,15 @@ in
     shell = pkgs.bashInteractive;
     extraGroups = [ "wheel" ];
   };
+  # exe.dev injects an OpenSSH daemon that drops privileges to this account.
+  users.users.sshd = {
+    isSystemUser = true;
+    uid = 105;
+    group = "nogroup";
+    home = "/run/sshd";
+    hashedPassword = "!";
+    shell = pkgs.shadow;
+  };
 
   security.sudo.enable = true;
   security.sudo.wheelNeedsPassword = false;

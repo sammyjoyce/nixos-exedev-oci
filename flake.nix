@@ -139,6 +139,7 @@
         # the complete declarative NixOS account database during boot.
         cat > work/scaffold/etc/passwd <<'EOF'
         root:x:0:0:System administrator:/root:${pkgs.bashInteractive}/bin/bash
+        sshd:x:105:65534:OpenSSH privilege separation:/run/sshd:${pkgs.shadow}/bin/nologin
         exedev:x:1000:1000:exe.dev user:/home/exedev:${pkgs.bashInteractive}/bin/bash
         nobody:x:65534:65534:Unprivileged account:/var/empty:${pkgs.shadow}/bin/nologin
         EOF
@@ -150,6 +151,7 @@
         EOF
         cat > work/scaffold/etc/shadow <<'EOF'
         root:!:1::::::
+        sshd:!:1::::::
         exedev:!:1::::::
         nobody:!:1::::::
         EOF
