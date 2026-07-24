@@ -124,6 +124,7 @@
         # Preserve the NixOS rootfs tar byte-for-byte as layer 1. Layer 2 adds
         # only paths exe.dev may need before systemd's first activation pass.
         install -d \
+          work/scaffold/etc \
           work/scaffold/exe.dev \
           work/scaffold/home/exedev/.config/shelley \
           work/scaffold/home/exedev/.local/bin \
@@ -132,6 +133,28 @@
         install -m 0755 ${initBootstrap}/bin/init \
           work/scaffold/usr/local/bin/init
         : > work/scaffold/var/lib/systemd/linger/exedev
+
+        # exe.dev starts its injected SSH service before NixOS activation.
+        # Provide the login identity up front; activation replaces these with
+        # the complete declarative NixOS account database during boot.
+        cat > work/scaffold/etc/passwd <<'EOF'
+        root:x:0:0:System administrator:/root:${pkgs.bashInteractive}/bin/bash
+        exedev:x:1000:1000:exe.dev user:/home/exedev:${pkgs.bashInteractive}/bin/bash
+        nobody:x:65534:65534:Unprivileged account:/var/empty:${pkgs.shadow}/bin/nologin
+        EOF
+        cat > work/scaffold/etc/group <<'EOF'
+        root:x:0:
+        wheel:x:1:exedev
+        exedev:x:1000:
+        nogroup:x:65534:
+        EOF
+        cat > work/scaffold/etc/shadow <<'EOF'
+        root:!:1::::::
+        exedev:!:1::::::
+        nobody:!:1::::::
+        EOF
+        chmod 0644 work/scaffold/etc/passwd work/scaffold/etc/group
+        chmod 0640 work/scaffold/etc/shadow
 
         tar \
           --sort=name \
