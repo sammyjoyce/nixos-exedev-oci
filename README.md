@@ -6,7 +6,7 @@ The image boots NixOS with systemd as PID 1, exposes a persistent Nix store and 
 
 [![CI](https://github.com/sammyjoyce/nixos-exedev-oci/actions/workflows/ci.yml/badge.svg)](https://github.com/sammyjoyce/nixos-exedev-oci/actions/workflows/ci.yml)
 [![Publish OCI image](https://github.com/sammyjoyce/nixos-exedev-oci/actions/workflows/publish.yml/badge.svg)](https://github.com/sammyjoyce/nixos-exedev-oci/actions/workflows/publish.yml)
-[![GHCR](https://img.shields.io/badge/GHCR-nixos--exedev--oci-2496ED?logo=docker)](https://github.com/sammyjoyce/nixos-exedev-oci/pkgs/container/nixos-exedev-oci)
+[![GHCR](https://img.shields.io/badge/GHCR-nixos--exedev-2496ED?logo=docker)](https://github.com/users/sammyjoyce/packages/container/package/nixos-exedev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ## Use the published image
@@ -16,15 +16,15 @@ Create an exe.dev VM from the public image:
 ```sh
 ssh exe.dev new \
   --name=nixos \
-  --image=ghcr.io/sammyjoyce/nixos-exedev-oci:latest
+  --image=ghcr.io/sammyjoyce/nixos-exedev:latest
 ```
 
-Version-pinned image:
+Pin the NixOS release tag when reproducibility matters:
 
 ```sh
 ssh exe.dev new \
   --name=nixos \
-  --image=ghcr.io/sammyjoyce/nixos-exedev-oci:26.05
+  --image=ghcr.io/sammyjoyce/nixos-exedev:26.05
 ```
 
 Supply a first-boot setup script:
@@ -32,7 +32,7 @@ Supply a first-boot setup script:
 ```sh
 cat setup.sh | ssh exe.dev new \
   --name=nixos \
-  --image=ghcr.io/sammyjoyce/nixos-exedev-oci:latest \
+  --image=ghcr.io/sammyjoyce/nixos-exedev:latest \
   --setup-script /dev/stdin
 ```
 
@@ -96,7 +96,7 @@ Run all flake checks:
 nix flake check --print-build-logs
 ```
 
-Convenience commands are also available through the Makefile:
+Convenience commands are available through the Makefile:
 
 ```sh
 make help
@@ -113,26 +113,25 @@ nix build .#rootfs
 nix build .#initBootstrap
 ```
 
-## Publish a custom image
+## Publishing
 
-Authenticate to your registry, then copy the OCI archive:
+The GitHub Actions workflow publishes to the existing public package:
 
-```sh
-export IMAGE=ghcr.io/your-user/your-image
-export TAG=latest
-
-nix run nixpkgs#skopeo -- copy \
-  oci-archive:result \
-  "docker://$IMAGE:$TAG"
+```text
+ghcr.io/sammyjoyce/nixos-exedev
 ```
 
-The repository publishing workflow automatically publishes:
+It publishes:
 
 - `latest` and `26.05` from `main`.
 - `sha-<commit>` for every published commit.
 - A version tag for Git tags matching `v*`.
 
-GitHub package visibility is managed separately from repository visibility. After the first publish, ensure the package is public in its GHCR package settings.
+To publish a local build manually:
+
+```sh
+make push IMAGE=ghcr.io/sammyjoyce/nixos-exedev TAG=latest
+```
 
 ## Local smoke test
 
