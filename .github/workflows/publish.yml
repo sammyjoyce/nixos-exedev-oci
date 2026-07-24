@@ -1,0 +1,55 @@
+name: Build and publish OCI image
+
+"on":
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build OCI archive
+        run: nix build .#ociImage --print-build-logs
+
+      - name: Validate OCI archive
+        run: nix run nixpkgs#skopeo -- inspect oci-archive:result
+
+      - name: Publish to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+          REPOSITORY_OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          owner="$(printf '%s' "$REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
+          image="ghcr.io/$owner/nixos-exedev"
+
+          printf '%s' "$GHCR_TOKEN" \
+            | nix run nixpkgs#skopeo -- login \
+                --username "$GHCR_USER" \
+                --password-stdin \
+                ghcr.io
+
+          nix run nixpkgs#skopeo -- copy \
+            oci-archive:result \
+            "docker://$image:26.05"
+
+          nix run nixpkgs#skopeo -- copy \
+            oci-archive:result \
+            "docker://$image:latest"
