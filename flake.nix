@@ -48,15 +48,17 @@
           inherit created;
           config = {
             User = "0:0";
-            WorkingDir = "/";
+            WorkingDir = "/home/exedev";
             Env = [
               "HOME=/root"
               "LANG=C.UTF-8"
               "NIX_REMOTE=daemon"
-              "PATH=/run/current-system/sw/bin:/usr/local/bin:/usr/bin:/bin"
+              "PATH=/run/current-system/sw/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/exe.dev/bin"
               "EXEDEV=1"
             ];
-            Cmd = [ "/usr/local/bin/init" ];
+            # exe.dev recognizes an image command named `init` and execs it as
+            # PID 1. Use NixOS's own root-level init path for that handshake.
+            Cmd = [ "/init" ];
             StopSignal = "SIGRTMIN+3";
             ExposedPorts = {
               "8000/tcp" = { };
