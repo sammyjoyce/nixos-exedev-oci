@@ -68,6 +68,10 @@
               "exe.dev/login-user" = "exedev";
               "exe.dev/install-shelley" = "true";
               "org.opencontainers.image.title" = imageName;
+              "org.opencontainers.image.source" =
+                "https://github.com/sammyjoyce/nixos-exedev-oci";
+              "org.opencontainers.image.licenses" = "MIT";
+              "org.opencontainers.image.vendor" = "Sam Joyce";
               "org.opencontainers.image.description" =
                 "NixOS ${imageVersion} system closure for exe.dev";
               "org.opencontainers.image.version" = imageVersion;
