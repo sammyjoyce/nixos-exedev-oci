@@ -17,6 +17,9 @@ concurrency:
   group: publish-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  IMAGE: ghcr.io/sammyjoyce/nixos-exedev
+
 jobs:
   publish:
     runs-on: ubuntu-24.04
@@ -52,12 +55,10 @@ jobs:
         env:
           GITHUB_REF: ${{ github.ref }}
           GITHUB_REF_NAME: ${{ github.ref_name }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
 
-          image="ghcr.io/$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
           tags=("sha-${GITHUB_SHA::12}")
 
           if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
@@ -72,7 +73,7 @@ jobs:
           for tag in "${tags[@]}"; do
             nix run nixpkgs#skopeo -- copy \
               oci-archive:result \
-              "docker://$image:$tag"
+              "docker://$IMAGE:$tag"
           done
 
       - name: Generate artifact attestation
