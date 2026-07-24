@@ -17,7 +17,10 @@ in
   # Embed this source as a template, then create a regular editable file once.
   installer.cloneConfig = false;
   environment.etc."nixos-template/configuration.nix".source = configurationTemplate;
-  boot.postBootCommands = lib.mkAfter ''
+  # The Docker profile writes /run/systemd/container in this command list.
+  # Create its parent first because activation mounts a fresh tmpfs on /run.
+  boot.postBootCommands = lib.mkBefore ''
+    ${pkgs.coreutils}/bin/install -d -m 0755 /run/systemd
     ${pkgs.coreutils}/bin/install -d -m 0755 /etc/nixos
     if [ ! -e /etc/nixos/configuration.nix ]; then
       ${pkgs.coreutils}/bin/cat \

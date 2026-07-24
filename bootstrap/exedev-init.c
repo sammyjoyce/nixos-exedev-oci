@@ -46,6 +46,9 @@ static void write_setting(const char *path, const char *value) {
 }
 
 static void prepare_runtime_mounts(void) {
+    /* The NixOS rootfs tarball does not contain /run. Create the parent first
+       so NixOS can mark the exe.dev guest as a container before systemd starts. */
+    ensure_directory("/run", 0755);
     ensure_directory("/run/systemd", 0755);
     ensure_directory("/sys/fs/cgroup", 0755);
 
