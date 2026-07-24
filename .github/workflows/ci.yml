@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check Nix formatting
+        run: nix run nixpkgs#nixfmt-rfc-style -- --check flake.nix nixos/configuration.nix
+
+      - name: Run flake checks
+        run: nix flake check --print-build-logs
+
+      - name: Inspect OCI archive
+        run: nix run nixpkgs#skopeo -- inspect oci-archive:result
