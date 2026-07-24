@@ -1,6 +1,6 @@
 SHELL := /usr/bin/env bash
 
-IMAGE ?= ghcr.io/sammyjoyce/nixos-exedev-oci
+IMAGE ?= ghcr.io/sammyjoyce/nixos-exedev
 TAG ?= latest
 
 .DEFAULT_GOAL := help
